@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from pyspark.sql import SparkSession
@@ -162,7 +162,7 @@ def test_late_events_keep_their_original_event_time(spark: SparkSession) -> None
 
 
 def test_schema_drift_is_detected_not_dropped(spark: SparkSession) -> None:
-    start = datetime(2026, 12, 1, tzinfo=UTC)
+    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
     events = simulated(6_000, schema_drift_at=start + timedelta(seconds=30))
     valid, invalid = split_valid(parse_envelope(to_raw(kafka_frame(spark, events))))
     assert invalid.count() == 0

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 import pytest
@@ -31,7 +31,7 @@ def spark() -> Iterator[SparkSession]:
 
 def kafka_frame(spark: SparkSession, events: list[Any], topic: str = "northstar.test") -> DataFrame:
     """Shape records like the Spark Kafka source does: binary key/value plus coordinates."""
-    now = datetime(2026, 12, 1, tzinfo=UTC)
+    now = datetime(2026, 12, 1, tzinfo=timezone.utc)
     rows = []
     for offset, event in enumerate(events):
         value = event if isinstance(event, str) else json.dumps(event)
@@ -54,6 +54,6 @@ def kafka_frame(spark: SparkSession, events: list[Any], topic: str = "northstar.
 
 def simulated(n: int, **faults: Any) -> list[dict[str, Any]]:
     config = SimulatorConfig(
-        seed=11, start=datetime(2026, 12, 1, tzinfo=UTC), faults=FaultConfig(**faults)
+        seed=11, start=datetime(2026, 12, 1, tzinfo=timezone.utc), faults=FaultConfig(**faults)
     )
     return list(Simulator(config).events(n))

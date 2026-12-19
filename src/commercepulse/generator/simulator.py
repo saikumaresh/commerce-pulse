@@ -11,7 +11,7 @@ import uuid
 from collections import deque
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from commercepulse.generator.catalog import CITIES, Catalog, Customer, Product
@@ -42,7 +42,7 @@ _ACTION_WEIGHTS: dict[str, float] = {
 @dataclass(frozen=True)
 class SimulatorConfig:
     seed: int = 42
-    start: datetime = field(default_factory=lambda: datetime(2026, 12, 1, tzinfo=UTC))
+    start: datetime = field(default_factory=lambda: datetime(2026, 12, 1, tzinfo=timezone.utc))
     events_per_second: float = 50.0
     n_products: int = 200
     n_customers: int = 5_000

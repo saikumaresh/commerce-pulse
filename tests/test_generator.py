@@ -3,7 +3,7 @@ from __future__ import annotations
 import io
 import json
 from collections import Counter
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -13,7 +13,7 @@ from commercepulse.generator.cli import main
 from commercepulse.generator.faults import SalesDrop, StockOut
 from commercepulse.generator.sinks import FileSink, KafkaSink, StdoutSink
 
-START = datetime(2026, 12, 1, tzinfo=UTC)
+START = datetime(2026, 12, 1, tzinfo=timezone.utc)
 
 
 def run(n: int = 5_000, **faults: object) -> list[dict[str, object]]:
