@@ -31,7 +31,12 @@ log "Start the stream in small batches, then kill it hard mid-stream"
 "${DC[@]}" run -d --name "${STREAM_NAME}" stream \
   /app/jobs/stream.py --trigger 2s --max-offsets-per-trigger 2000
 commits=0
-for _ in $(seq 1 120); do
+for _ in $(seq 1 150); do
+  if [ "$(docker inspect -f '{{.State.Running}}' "${STREAM_NAME}")" != "true" ]; then
+    echo "stream job exited before it could be killed; its log:" >&2
+    docker logs "${STREAM_NAME}" 2>&1 | grep -vE "^\s*at |Ivy|resolving|found org|downloading|:: " | tail -80 >&2
+    exit 1
+  fi
   commits=$(docker exec "${STREAM_NAME}" sh -c \
     'ls /checkpoints/bronze-silver/commits 2>/dev/null | grep -c "^[0-9]*$"' || echo 0)
   [ "${commits}" -ge 3 ] && break
