@@ -41,8 +41,8 @@ Generator ──> Kafka ──> Spark Structured Streaming ──> Iceberg (Bron
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 1. Foundation | Repo, Compose stack, event generator with faults, CI | In progress |
-| 2. Streaming lakehouse | Kafka, dead-letter topic, Spark Structured Streaming, Iceberg Bronze and Silver | Planned |
+| 1. Foundation | Repo, Compose stack, event generator with faults, CI | Done |
+| 2. Streaming lakehouse | Kafka, dead-letter topic, Spark Structured Streaming, Iceberg Bronze and Silver | Done |
 | 3. Model and govern | Iceberg Gold, dbt star schema with SCD2, quality checks, Airflow | Planned |
 | 4. Retrieval and evals | RAG, golden set, RAGAS, A/B tests, CI eval gate | Planned |
 | 5. Agents and interface | LangGraph, approval queue, MCP server, FastAPI, Streamlit | Planned |
@@ -50,6 +50,19 @@ Generator ──> Kafka ──> Spark Structured Streaming ──> Iceberg (Bron
 | 7. Platform | Helm on kind, Terraform for AWS, deployment guide | Planned |
 
 Results in this README are measured, never targets. Each phase is accepted only when its tests pass in CI.
+
+### Measured results: Phase 2 acceptance (CI, 19 Dec 2026)
+
+30,000 records with 2% duplicates, 1% late events, 1% malformed records and a schema change three minutes in. The Spark job was killed with SIGKILL after 3 of at least 15 micro-batches, then restarted from its checkpoint.
+
+| Check | Result |
+| --- | --- |
+| T-1 Bronze holds every record once | 30,000 of 30,000, no repeated offsets |
+| T-1 Silver exactly once, all six tables | 29,142 events, each once |
+| T-1 Duplicate deliveries removed | 567 |
+| T-2 Malformed records dead-lettered | 291 of 291 (180 invalid time, 111 bad payload) |
+| T-3 Schema drift logged | `coupon_code` on orders, 3,181 of 3,181; Silver schema unchanged |
+| Total | 12 of 12 checks pass |
 
 ## Quickstart
 
