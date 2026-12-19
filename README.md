@@ -29,7 +29,7 @@ Generator ──> Kafka ──> Spark Structured Streaming ──> Iceberg (Bron
 
 | Component | Local | AWS |
 | --- | --- | --- |
-| Object storage | MinIO | Amazon S3 |
+| Object storage | SeaweedFS (S3 API) | Amazon S3 |
 | Streaming | Kafka (KRaft) | Amazon MSK Serverless |
 | Table format | Apache Iceberg, REST catalog | Iceberg on Glue Data Catalog or S3 Tables |
 | Orchestration | Airflow | Amazon MWAA |
@@ -62,7 +62,7 @@ make test                       # lint, type check, tests
 make generate EVENTS=50000
 
 # Or run the stack and stream into Kafka
-make up                         # Kafka + MinIO
+make up                         # Kafka, S3 object store, Iceberg catalog
 make stream                     # generator -> Kafka topics northstar.<event_type>
 ```
 

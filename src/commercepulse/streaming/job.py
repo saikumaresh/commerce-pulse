@@ -53,7 +53,7 @@ def catalog_conf(env: dict[str, str] | None = None) -> dict[str, str]:
         "spark.sql.shuffle.partitions": env.get("SPARK_SHUFFLE_PARTITIONS", "4"),
     }
     endpoint = env.get("S3_ENDPOINT_URL")
-    if endpoint:  # MinIO locally; leave unset on AWS
+    if endpoint:  # local S3 stand-in; leave unset on AWS
         conf[f"{prefix}.s3.endpoint"] = endpoint
         conf[f"{prefix}.s3.path-style-access"] = "true"
     return conf

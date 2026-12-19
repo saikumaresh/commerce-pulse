@@ -32,7 +32,7 @@ generate:  ## Write EVENTS simulated events to data/landing
 	$(BIN)/commercepulse-gen --events $(EVENTS) --sink file --out data/landing \
 		--duplicates 0.01 --late 0.005 --malformed 0.002
 
-up:  ## Start Kafka, MinIO and the Iceberg catalog
+up:  ## Start Kafka, the S3 object store and the Iceberg catalog
 	docker compose --profile data up -d
 
 stream:  ## Stream simulated events into Kafka

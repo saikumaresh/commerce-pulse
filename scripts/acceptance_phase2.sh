@@ -14,7 +14,8 @@ log() { printf '\n== %s\n' "$*"; }
 
 log "Fresh stack"
 "${DC[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
-"${DC[@]}" up -d --wait kafka minio
+"${DC[@]}" up -d --wait kafka
+"${DC[@]}" up -d objectstore
 "${DC[@]}" up -d iceberg-rest
 for _ in $(seq 1 60); do
   curl -sf http://localhost:8181/v1/config >/dev/null && break
