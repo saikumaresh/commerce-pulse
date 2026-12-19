@@ -22,15 +22,19 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Install
-        run: pip install -e '.[dev]'
+        run: pip install -e '.[dev,spark]'
       - name: Lint
         run: |
           ruff check .
           ruff format --check .
       - name: Type check
         run: mypy
-      - name: Tests
+      - name: Tests (generator and Spark transforms)
         run: pytest --cov-report=xml
       - name: Generator smoke run
         run: commercepulse-gen --events 20000 --sink file --out /tmp/landing --duplicates 0.01 --late 0.01 --malformed 0.01
@@ -60,3 +64,16 @@ jobs:
           tags: commerce-pulse-generator:ci
       - name: Smoke test
         run: docker run --rm commerce-pulse-generator:ci --events=50 --sink=stdout | wc -l
+
+  acceptance-phase2:
+    name: "acceptance: exactly once, dead letters, schema drift"
+    runs-on: ubuntu-latest
+    needs: quality
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kafka -> Spark -> Iceberg with a hard kill mid-stream
+        run: scripts/acceptance_phase2.sh 30000
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose --profile demo logs --tail 200

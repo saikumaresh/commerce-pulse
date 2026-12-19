@@ -102,5 +102,32 @@ services:
       - --late=0.005
       - --malformed=0.002
 
+  stream:
+    build:
+      context: .
+      dockerfile: docker/spark.Dockerfile
+    image: ghcr.io/saikumaresh/commerce-pulse-spark:local
+    profiles: ["demo"]
+    depends_on:
+      kafka:
+        condition: service_healthy
+      iceberg-rest:
+        condition: service_started
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_TOPIC_PREFIX: ${KAFKA_TOPIC_PREFIX:-northstar}
+      ICEBERG_REST_URI: http://iceberg-rest:8181
+      S3_ENDPOINT_URL: http://minio:9000
+      LAKE_BUCKET: ${LAKE_BUCKET:-commercepulse-lake}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-minioadmin}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-minioadmin}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      STREAM_CHECKPOINT: /checkpoints/bronze-silver
+    volumes:
+      - checkpoints:/checkpoints
+      - ivy-cache:/opt/ivy
+
 volumes:
   minio-data:
+  checkpoints:
+  ivy-cache:
