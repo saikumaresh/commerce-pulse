@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import re
 
-from commercepulse.streaming.job import build_parser, catalog_conf, source_pattern
+from commercepulse.streaming.job import (
+    build_parser,
+    catalog_conf,
+    processing_interval,
+    source_pattern,
+)
 
 
 def test_source_pattern_excludes_dead_letter_topic() -> None:
@@ -33,3 +38,10 @@ def test_parser_defaults() -> None:
     args = build_parser().parse_args(["--trigger", "available-now"])
     assert args.trigger == "available-now"
     assert args.max_offsets_per_trigger == 20_000
+
+
+def test_processing_interval_shorthand() -> None:
+    assert processing_interval("2s") == "2 seconds"
+    assert processing_interval("5m") == "5 minutes"
+    assert processing_interval("1h") == "1 hours"
+    assert processing_interval("30 seconds") == "30 seconds"

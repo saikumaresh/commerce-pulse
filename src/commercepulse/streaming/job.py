@@ -83,6 +83,17 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+_UNITS = {"s": "seconds", "m": "minutes", "h": "hours"}
+
+
+def processing_interval(value: str) -> str:
+    """Accept shorthand like '10s' or '5m' and return Spark's '10 seconds' form."""
+    value = value.strip()
+    if value[:-1].isdigit() and value[-1] in _UNITS:
+        return f"{int(value[:-1])} {_UNITS[value[-1]]}"
+    return value
+
+
 def source_pattern(topic_prefix: str) -> str:
     """Every event topic for the prefix, never the dead-letter topic itself."""
     return rf"{topic_prefix}\.(?!dlq$).+"
@@ -112,7 +123,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - needs 
     if args.trigger == "available-now":
         writer = writer.trigger(availableNow=True)
     else:
-        writer = writer.trigger(processingTime=args.trigger)
+        writer = writer.trigger(processingTime=processing_interval(args.trigger))
     writer.start().awaitTermination()
     return 0
 
